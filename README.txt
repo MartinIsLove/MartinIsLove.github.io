@@ -6,6 +6,7 @@ Tieni la cartella assets accanto ai file HTML.
 
 Homework 1: curva toy, addizione dei punti, animazione e statistiche.
 Homework 2: derivazione wallet Ethereum, checksum, confronto degli hash e test statistici.
+Homework 9: correlazione, regressione lineare, rette Y|X e X|Y e indipendenza.
 
 Per i calcoli di Homework 2 serve Internet per caricare ethers.js e js-sha3.
 Non inserire frasi mnemoniche di wallet reali: usa solo i dati di esempio.

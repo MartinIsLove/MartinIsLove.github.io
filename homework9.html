@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homework 9 - Correlazione e regressione</title>
+  <link rel="stylesheet" href="assets/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0}
+    .container{width:100%!important;max-width:1020px!important;margin-right:auto!important;margin-left:auto!important;padding-right:22px!important;padding-left:22px!important}
+    header .container{padding-top:14px;padding-bottom:14px}
+    [hidden]{display:none!important}
+    .tabs{display:flex;gap:8px;border-bottom:1px solid #dde3e8;margin-bottom:18px}
+    .tab{border:1px solid #dde3e8;border-bottom:0;border-radius:5px 5px 0 0;background:#f7f8fa;padding:8px 14px}
+    .tab[aria-selected="true"]{background:#fff;color:#225d9c;font-weight:700}
+    .formula{background:#f3f6f9;border:1px solid #e1e5e9;padding:12px 14px;margin:12px 0;border-radius:4px;font-family:Consolas,"Courier New",monospace;overflow-wrap:anywhere}
+    .highlight{background:#f1f6fb;border-left:3px solid #6689ad;padding:11px 13px;margin:12px 0;font-size:14px;line-height:1.5}
+    .warning{background:#fff8ed;border-left:3px solid #bd8c43}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+    .metric{border:1px solid #e1e5e9;border-radius:4px;background:#f8fafc;padding:12px}
+    .metric small{display:block;color:#606873;font-size:12px;margin-bottom:7px}
+    .metric strong{font-size:17px;font-family:Consolas,monospace;display:block;overflow-wrap:anywhere}
+    .dataset-input{min-height:210px;font-family:Consolas,monospace;font-size:13px}
+    .canvas-plot{width:100%;height:auto;display:block;border:1px solid #e1e5e9;border-radius:4px}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+    .legend{display:flex;gap:18px;font-size:13px;color:#697480;margin-top:8px}
+    .legend i{display:inline-block;width:12px;height:9px;margin-right:5px}
+    .legend .blue{background:#225d9c}.legend .orange{background:#ce8951}.legend .green{background:#3c8462}
+    @media(max-width:760px){.two-col{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.container{padding-right:15px!important;padding-left:15px!important}.section{padding:16px!important}}
+  </style>
+</head>
+<body>
+<header><div class="container"><h1>Statistica e crittografia</h1><nav><a href="index.html">Home</a><a href="homework1.html">Homework 1</a><a href="homework2.html">Homework 2</a><a href="homework3.html">Homework 3</a><a href="homework4.html">Homework 4</a><a href="homework5.html">Homework 5</a><a href="homework6.html">Homework 6</a><a href="homework7.html">Homework 7</a><a href="homework8.html">Homework 8</a><a href="homework9.html" aria-current="page">Homework 9</a></nav></div></header>
+<main class="container">
+  <h2>Homework 9 - Correlazione e regressione</h2>
+  <p class="lead-text">Ricerca della relazione lineare fra due variabili, stima delle rette di regressione e verifica della correlazione.</p>
+
+  <div class="tabs" role="tablist" aria-label="Argomenti">
+    <button id="tabTheory" class="tab" type="button" role="tab" aria-selected="true" aria-controls="theory">Definizioni e dimostrazione</button>
+    <button id="tabData" class="tab" type="button" role="tab" aria-selected="false" aria-controls="data">Dati e calcolo</button>
+  </div>
+
+  <section id="theory" class="section" role="tabpanel">
+    <h3>1. Covarianza e coefficiente di correlazione</h3>
+    <p>Per un campione di coppie <span class="mono">(xᵢ,yᵢ)</span>, indichiamo con x̄ e ȳ le medie campionarie. Gli scarti sono <span class="mono">dxᵢ=xᵢ-x̄</span> e <span class="mono">dyᵢ=yᵢ-ȳ</span>.</p>
+    <div class="formula">Cov(X,Y) campionaria = Σᵢ(xᵢ-x̄)(yᵢ-ȳ)/(n-1)<br>r = Σᵢdxᵢdyᵢ / √(Σᵢdxᵢ² Σᵢdyᵢ²)</div>
+    <p><strong>Interpretazione:</strong> r = 1 indica relazione lineare positiva perfetta, r = -1 negativa perfetta e r = 0 assenza di relazione lineare campionaria. Correlazione non implica causalita.</p>
+
+    <h3>2. Derivazione delle due rette</h3>
+    <p>Cerchiamo la retta <span class="mono">y=a+b x</span> che minimizzi <span class="mono">Σ(yᵢ-a-bxᵢ)²</span>. Derivando rispetto ad a e b si ottiene:</p>
+    <div class="formula">a = ȳ-bx̄<br>b = Σdxᵢdyᵢ / Σdxᵢ² = r · sᵧ/sₓ</div>
+    <p>Analogamente, minimizzando gli errori sulla coordinata x si ottiene la retta <span class="mono">x=a'+b' y</span>:</p>
+    <div class="formula">a' = x̄-b' ȳ<br>b' = Σdxᵢdyᵢ / Σdyᵢ² = r · sₓ/sᵧ</div>
+
+    <h3>3. Relazione fra r e i coefficienti angolari</h3>
+    <p>Se entrambe le rette sono definite e le varianze sono positive, i coefficienti hanno lo stesso segno di r e soddisfano:</p>
+    <div class="formula">b · b' = r²<br>r = sign(b)√(b b') = sign(b')√(b b')</div>
+    <p>Poiché i due coefficienti hanno lo stesso segno, r coincide con la media geometrica con segno dei coefficienti angolari: <span class="mono">r = sign(b)√(b b')</span>. In questa definizione la media geometrica combina la retta Y su X con la retta X su Y.</p>
+
+    <h3>4. Indipendenza implica non correlazione</h3>
+    <p>Siano X e Y indipendenti, con momenti del secondo ordine finiti e varianze positive. Per la proprietà di fattorizzazione dell'attesa in caso di indipendenza:</p>
+    <div class="formula">E[XY] = E[X]E[Y]</div>
+    <p>Ne segue:</p>
+    <div class="formula">Cov(X,Y) = E[XY]-E[X]E[Y] = E[X]E[Y]-E[X]E[Y] = 0<br>r = Cov(X,Y)/(σₓσᵧ) = 0</div>
+    <p>Perciò l'indipendenza implica non correlazione lineare. Il viceversa è falso: una relazione non lineare perfetta può avere r = 0.</p>
+  </section>
+
+  <section id="data" class="section" role="tabpanel" hidden>
+    <h3>5. Inserisci un dataset</h3>
+    <p>Inserisci una coppia <span class="mono">x,y</span> per riga, separata da virgola, punto e virgola o tabulazione. Sono accettate righe nel formato <span class="mono">x y</span>.</p>
+    <div class="two-col">
+      <div>
+        <label for="dataset">Dataset X,Y</label>
+        <textarea id="dataset" class="dataset-input" spellcheck="false">1,2
+2,4
+3,5
+4,4
+5,7
+6,8
+7,9
+8,9
+9,12
+10,11</textarea>
+      </div>
+      <div>
+        <label>Oggetti rapidi</label>
+        <div class="d-flex flex-wrap gap-2">
+          <button id="examplePositive" type="button">Positivo</button>
+          <button id="exampleNegative" type="button">Negativo</button>
+          <button id="exampleWeak" type="button">Debole</button>
+          <button id="exampleIndependent" type="button">Quasi indipendente</button>
+        </div>
+        <p class="small-note mt-3">L'esempio quasi indipendente usa due sequenze pseudo-casuali generate localmente con semi distinti; è illustrativo e non costituisce una prova di indipendenza.</p>
+        <button id="calculate" class="btn btn-primary mt-2" type="button">Calcola regressioni</button>
+        <div id="error" class="highlight warning" role="alert" hidden></div>
+      </div>
+    </div>
+
+    <div id="results" hidden>
+      <h3 class="mt-4">6. Risultati numerici</h3>
+      <div class="metrics">
+        <div class="metric"><small>Coefficiente r</small><strong id="rValue">-</strong></div>
+        <div class="metric"><small>Y in funzione di X</small><strong id="lineY">-</strong></div>
+        <div class="metric"><small>X in funzione di Y</small><strong id="lineX">-</strong></div>
+        <div class="metric"><small>Media geometrica</small><strong id="geometric">-</strong></div>
+      </div>
+
+      <h3>7. Grafico e rette di regressione</h3>
+      <canvas id="scatter" class="canvas-plot" width="920" height="360" role="img" aria-label="Grafico di dispersione con due rette di regressione"></canvas>
+      <div class="legend"><span><i class="blue"></i>Dati</span><span><i class="orange"></i>Y su X</span><span><i class="green"></i>X su Y</span></div>
+      <div id="interpretation" class="highlight" aria-live="polite"></div>
+
+      <h3>8. Controllo del rapporto</h3>
+      <div class="formula" id="verification"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/hw9.js" defer></script>
+</body>
+</html>
