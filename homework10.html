@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homework 10 - Processo di Poisson e regressione quadratica</title>
+  <link rel="stylesheet" href="assets/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0}
+    .container{width:100%!important;max-width:1020px!important;margin-right:auto!important;margin-left:auto!important;padding-right:22px!important;padding-left:22px!important}
+    header .container{padding-top:14px;padding-bottom:14px}
+    .formula{background:#f3f6f9;border:1px solid #e1e5e9;padding:12px 14px;margin:12px 0;border-radius:4px;font-family:Consolas,"Courier New",monospace;overflow-wrap:anywhere}
+    .highlight{background:#f1f6fb;border-left:3px solid #6689ad;padding:11px 13px;margin:12px 0;font-size:14px;line-height:1.5}
+    .warning{background:#fff8ed;border-left:3px solid #bd8c43}
+    .exercise-nav{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+    .exercise-nav a,.exercise-nav a:visited{display:inline-block;padding:7px 11px;border:1px solid #dce2e8;border-radius:4px;background:#fff}
+    .exercise-nav a[aria-current="page"]{background:#225d9c;border-color:#225d9c;color:#fff}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+    .metric{border:1px solid #e1e5e9;border-radius:4px;background:#f8fafc;padding:12px}
+    .metric small{display:block;color:#606873;font-size:12px;margin-bottom:7px}
+    .metric strong{font-size:17px;font-family:Consolas,monospace;display:block;overflow-wrap:anywhere}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+    .canvas-plot{width:100%;height:auto;display:block;border:1px solid #e1e5e9;border-radius:4px}
+    .dataset-input{min-height:190px;font-family:Consolas,monospace;font-size:13px}
+    .legend{display:flex;gap:18px;font-size:13px;color:#697480;margin-top:8px}
+    .legend i{display:inline-block;width:12px;height:9px;margin-right:5px}
+    .legend .blue{background:#225d9c}.legend .orange{background:#ce8951}.legend .green{background:#3c8462}
+    @media(max-width:760px){.two-col{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.container{padding-right:15px!important;padding-left:15px!important}.section{padding:16px!important}}
+  </style>
+</head>
+<body>
+<header><div class="container"><h1>Statistica e crittografia</h1><nav><a href="index.html">Home</a><a href="homework1.html">Homework 1</a><a href="homework2.html">Homework 2</a><a href="homework3.html">Homework 3</a><a href="homework4.html">Homework 4</a><a href="homework5.html">Homework 5</a><a href="homework6.html">Homework 6</a><a href="homework7.html">Homework 7</a><a href="homework8.html">Homework 8</a><a href="homework9.html">Homework 9</a><a href="homework10.html" aria-current="page">Homework 10</a></nav></div></header>
+<main class="container">
+  <h2>Homework 10</h2>
+  <p class="lead-text">Processo di Poisson, distribuzioni dei tempi d'attesa e regressione quadratica con analisi del coefficiente di determinazione.</p>
+  <nav class="exercise-nav" aria-label="Esercizi Homework 10">
+    <a href="#poisson">Esercizio 1 · Processo di Poisson</a>
+    <a href="#regression">Esercizio 2 · Regressione quadratica</a>
+  </nav>
+
+  <section id="poisson" class="section">
+    <h3>Esercizio 1 · Processo di Poisson</h3>
+    <h3>1. Processo di Poisson e distribuzione dei conteggi</h3>
+    <p>Un processo di Poisson omogeneo di intensità λ &gt; 0 conta eventi che avvengono nel tempo con incrementi indipendenti e stazionari. In un intervallo di durata t, il numero N(t) di arrivi ha distribuzione Poisson:</p>
+    <div class="formula">P(N(t)=n) = e<sup>−λt</sup>(λt)<sup>n</sup>/n!, &nbsp; n = 0,1,2,…<br>E[N(t)] = Var[N(t)] = λt.</div>
+    <p>L'intensità λ è il numero medio di arrivi per unità di tempo. Intervalli disgiunti hanno conteggi indipendenti; la distribuzione del conteggio dipende solo dalla durata dell'intervallo.</p>
+
+    <h3>2. Tempi di interarrivo: distribuzione esponenziale</h3>
+    <p>Sia W₁ il tempo dal tempo zero al primo arrivo. L'evento W₁ &gt; t equivale a non osservare arrivi entro t, cioè N(t)=0. Pertanto:</p>
+    <div class="formula">P(W₁ &gt; t) = P(N(t)=0) = e<sup>−λt</sup><br>F<sub>W</sub>(t) = 1 − e<sup>−λt</sup>, &nbsp; f<sub>W</sub>(t) = λe<sup>−λt</sup>, &nbsp; t ≥ 0.</div>
+    <p>Dopo ciascun arrivo, la proprietà di Markov forte del processo di Poisson (che discende dagli incrementi indipendenti) implica che il processo futuro è indipendente dal passato e ha la stessa legge di quello che parte da zero. Applicando ogni volta il calcolo precedente, i tempi W₁,W₂,… sono indipendenti e identicamente distribuiti Exp(λ). Ne seguono E[Wᵢ]=1/λ e Var(Wᵢ)=1/λ². La proprietà di assenza di memoria è P(W&gt;s+t | W&gt;s)=e<sup>−λt</sup>=P(W&gt;t).</p>
+
+    <h3>3. Tempi di arrivo: distribuzione Gamma/Erlang</h3>
+    <p>Indichiamo con Tₖ l'istante del k-esimo arrivo. È la somma dei k tempi di interarrivo indipendenti, Tₖ=W₁+…+Wₖ. La somma di k esponenziali indipendenti ha densità Erlang (Gamma con parametro di forma intero k):</p>
+    <div class="formula">f<sub>Tₖ</sub>(t) = λ<sup>k</sup>t<sup>k−1</sup>e<sup>−λt</sup>/(k−1)!, &nbsp; t ≥ 0<br>F<sub>Tₖ</sub>(t) = 1 − e<sup>−λt</sup> Σ<sub>j=0</sub><sup>k−1</sup>(λt)<sup>j</sup>/j!<br>E[Tₖ] = k/λ, &nbsp; Var(Tₖ) = k/λ².</div>
+    <p><strong>Dimostrazione per induzione:</strong> per k=1 la densità è quella esponenziale. Se la formula vale per Tₖ, la convoluzione con la densità di Wₖ₊₁ dà, per t≥0,</p>
+    <div class="formula">f<sub>Tₖ₊₁</sub>(t) = ∫₀ᵗ f<sub>Tₖ</sub>(s) λe<sup>−λ(t−s)</sup>ds<br>= λ<sup>k+1</sup>e<sup>−λt</sup>/(k−1)! ∫₀ᵗ s<sup>k−1</sup>ds<br>= λ<sup>k+1</sup>t<sup>k</sup>e<sup>−λt</sup>/k!.</div>
+    <p>Integrando la densità si ottiene la CDF indicata. Inoltre N(t)=n equivale a Tₙ≤t&lt;Tₙ₊₁ (con T₀=0); sottraendo le CDF consecutive si recupera P(N(t)=n)=e<sup>−λt</sup>(λt)<sup>n</sup>/n!, collegando le distribuzioni dei tempi d'attesa a quella dei conteggi.</p>
+
+    <h3>4. Simulazione Monte Carlo</h3>
+    <p>Ogni replica genera tempi di interarrivo Exp(λ) mediante l'inversa della CDF, W=−ln(U)/λ con U uniforme in (0,1). I campioni di interarrivo riuniscono gli intervalli generati; per gli arrivi, si registra il tempo Tₖ del k-esimo evento in ciascuna replica. Così ogni istante confrontato proviene dalla stessa distribuzione Erlang di forma k.</p>
+    <div class="row g-3">
+      <div class="col-sm-4"><label for="poissonRate">Tasso λ</label><input id="poissonRate" type="number" min="0.01" max="100" step="0.1" value="2"></div>
+      <div class="col-sm-4"><label for="arrivalOrder">Ordine dell'arrivo k</label><input id="arrivalOrder" type="number" min="1" max="20" step="1" value="4"></div>
+      <div class="col-sm-4"><label for="replications">Numero di repliche</label><input id="replications" type="number" min="100" max="20000" step="100" value="3000"></div>
+    </div>
+    <button id="simulatePoisson" class="btn btn-primary mt-3" type="button">Simula e confronta</button>
+    <div id="poissonError" class="highlight warning" role="alert" hidden></div>
+    <div id="poissonResults" hidden>
+      <div class="metrics">
+        <div class="metric"><small>Media interarrivi (teoria)</small><strong id="waitMean">-</strong></div>
+        <div class="metric"><small>Media interarrivi (simulazione)</small><strong id="waitObserved">-</strong></div>
+        <div class="metric"><small>Media Tₖ (teoria)</small><strong id="arrivalMean">-</strong></div>
+        <div class="metric"><small>Media Tₖ (simulazione)</small><strong id="arrivalObserved">-</strong></div>
+      </div>
+      <div class="two-col">
+        <div><h4>Interarrivi W ~ Exp(λ)</h4><canvas id="waitChart" class="canvas-plot" width="900" height="330" role="img" aria-label="Istogramma empirico dei tempi di interarrivo e densità esponenziale teorica"></canvas></div>
+        <div><h4>Istanti Tₖ ~ Erlang(k, λ)</h4><canvas id="arrivalChart" class="canvas-plot" width="900" height="330" role="img" aria-label="Istogramma empirico degli istanti di arrivo e densità Erlang teorica"></canvas></div>
+      </div>
+      <div class="legend"><span><i class="blue"></i>Densità empirica</span><span><i class="orange"></i>Densità teorica</span></div>
+      <div id="poissonInterpretation" class="highlight" aria-live="polite"></div>
+    </div>
+    <p class="small-note mt-3">Le differenze fra istogramma e curva teorica sono fluttuazioni Monte Carlo: aumentando il numero di repliche, le distribuzioni empiriche tendono a quelle teoriche (legge dei grandi numeri).</p>
+  </section>
+
+  <section id="regression" class="section">
+    <h3>Esercizio 2 · Regressione quadratica</h3>
+    <h4>1. Adattare una parabola ai dati</h4>
+    <p>Per n coppie osservate (xᵢ,yᵢ), consideriamo il modello quadratico con intercetta:</p>
+    <div class="formula">ŷᵢ = a + bxᵢ + cxᵢ²<br>SSE(a,b,c) = Σᵢ[yᵢ − (a+bxᵢ+cxᵢ²)]².</div>
+    <p>I coefficienti dei minimi quadrati si ottengono minimizzando SSE. Ponendo a zero le derivate parziali rispetto ad a, b e c si ricavano le equazioni normali:</p>
+    <div class="formula">Σeᵢ = 0, &nbsp; Σxᵢeᵢ = 0, &nbsp; Σxᵢ²eᵢ = 0, &nbsp; eᵢ = yᵢ − ŷᵢ.<br>[n &nbsp; Σx &nbsp; Σx²; &nbsp; Σx &nbsp; Σx² &nbsp; Σx³; &nbsp; Σx² &nbsp; Σx³ &nbsp; Σx⁴] [a;b;c] = [Σy; Σxy; Σx²y].</div>
+    <p>La prima equazione implica che la parabola passa per il punto delle medie: ȳ = a + b x̄ + c·media(x²). Il sistema ha soluzione unica se la matrice del modello ha rango 3, in particolare quando sono presenti almeno tre valori distinti di x.</p>
+
+    <h4>2. Coefficiente di determinazione R²</h4>
+    <p>Con un'intercetta, la somma totale dei quadrati SST si scompone in somma spiegata SSR e somma residua SSE:</p>
+    <div class="formula">SST = Σ(yᵢ−ȳ)², &nbsp; SSE = Σ(yᵢ−ŷᵢ)², &nbsp; SSR = Σ(ŷᵢ−ȳ)²<br>R² = 1 − SSE/SST = SSR/SST.</div>
+    <p>Per OLS, i residui sono ortogonali ai valori stimati centrati: Σ(yᵢ−ŷᵢ)(ŷᵢ−ȳ)=0. Quindi Cov(y,ŷ)=Var(ŷ), da cui</p>
+    <div class="formula">Se Var(ŷ) &gt; 0: Corr(y,ŷ) = Cov(y,ŷ)/(sᵧs<sub>ŷ</sub>) = s<sub>ŷ</sub>/sᵧ e R² = Corr(y,ŷ)².<br>Se Var(ŷ) = 0: ŷ è costante, R² = 0 e Corr(y,ŷ) non è definita.</div>
+    <p>Questo risultato riguarda la correlazione fra valori osservati e valori <em>stimati</em>, non necessariamente la correlazione fra x e y.</p>
+
+    <h4>3. Perché R² non è in generale r(x,y)²</h4>
+    <p>Nella regressione lineare semplice con intercetta, lo spazio dei valori stimati è generato da 1 e x. Perciò il quadrato della correlazione di Pearson tra x e y coincide con R². La regressione quadratica aggiunge il predittore x²: il modello è annidato in quello lineare e l'adattamento ai dati non può peggiorare, quindi</p>
+    <div class="formula">R²<sub>quadratico</sub> ≥ R²<sub>lineare</sub> = r(x,y)².</div>
+    <p>L'uguaglianza si ha se il termine quadratico non spiega ulteriore variabilità: equivalentemente, il coefficiente c stimato è zero, oppure x² centrato e reso ortogonale a x non è correlato con i residui della regressione lineare. Se x² è già ridondante rispetto a 1 e x (ad esempio con al massimo due valori distinti di x), il modello non aggiunge una direzione nuova. Altrimenti, un termine quadratico utile produce R² maggiore di r². Per esempio, una parabola simmetrica può avere r(x,y) circa zero ma R² vicino a uno.</p>
+    <p><strong>Differenza pratica:</strong> R² misura la quota di variabilità di y spiegata dall'intero modello scelto; Pearson r misura soltanto l'associazione lineare fra x e y. R² non dimostra causalità né garantisce extrapolazione affidabile. Aggiungere predittori non diminuisce R² sul campione, ma può aumentare la complessità senza migliorare la previsione fuori campione; R² corretto o validazione separata aiutano a valutare questo rischio.</p>
+
+    <h4>4. Calcolo sui dati</h4>
+    <p>Inserisci una coppia x,y per riga (separate da virgola, punto e virgola o spazi). Il calcolo confronta la parabola con la retta OLS sullo stesso dataset; la tabella mostra anche r di Pearson e il suo quadrato.</p>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="quadraticData">Dataset X,Y</label>
+        <textarea id="quadraticData" class="dataset-input" spellcheck="false">-4,16.5
+-3,9.5
+-2,5.3
+-1,1.8
+0,1.2
+1,2.1
+2,4.7
+3,10.4
+4,16.2</textarea>
+      </div>
+      <div class="col-md-6">
+        <label>Esempi rapidi</label>
+        <div class="d-flex flex-wrap gap-2">
+          <button id="curvedExample" type="button">Relazione parabolica</button>
+          <button id="linearExample" type="button">Relazione lineare</button>
+        </div>
+        <p class="small-note mt-3">La relazione parabolica è approssimativamente simmetrica: la correlazione lineare può essere piccola anche quando la parabola descrive bene i dati.</p>
+        <button id="fitQuadratic" class="btn btn-primary mt-2" type="button">Calcola regressione</button>
+        <div id="quadraticError" class="highlight warning" role="alert" hidden></div>
+      </div>
+    </div>
+    <div id="quadraticResults" hidden>
+      <div class="metrics">
+        <div class="metric"><small>Retta OLS</small><strong id="linearEquation">-</strong></div>
+        <div class="metric"><small>Parabola OLS</small><strong id="quadraticEquation">-</strong></div>
+        <div class="metric"><small>Pearson r e r²</small><strong id="pearsonResult">-</strong></div>
+        <div class="metric"><small>R² quadratico</small><strong id="quadraticR2">-</strong></div>
+      </div>
+      <canvas id="quadraticChart" class="canvas-plot" width="920" height="390" role="img" aria-label="Grafico dei dati, retta e parabola stimate"></canvas>
+      <div class="legend"><span><i class="blue"></i>Dati osservati</span><span><i class="green"></i>Retta OLS</span><span><i class="orange"></i>Parabola OLS</span></div>
+      <div id="quadraticInterpretation" class="highlight" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/hw10.js" defer></script>
+</body>
+</html>
