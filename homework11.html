@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homework 11 - Processi stocastici e disuguaglianze</title>
+  <link rel="stylesheet" href="assets/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0}
+    .container{width:100%!important;max-width:1020px!important;margin-right:auto!important;margin-left:auto!important;padding-right:22px!important;padding-left:22px!important}
+    header .container{padding-top:14px;padding-bottom:14px}
+    .formula{background:#f3f6f9;border:1px solid #e1e5e9;padding:12px 14px;margin:12px 0;border-radius:4px;font-family:Consolas,"Courier New",monospace;overflow-wrap:anywhere}
+    .highlight{background:#f1f6fb;border-left:3px solid #6689ad;padding:11px 13px;margin:12px 0;font-size:14px;line-height:1.5}
+    .warning{background:#fff8ed;border-left:3px solid #bd8c43}
+    .exercise-nav{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+    .exercise-nav a,.exercise-nav a:visited{display:inline-block;padding:7px 11px;border:1px solid #dce2e8;border-radius:4px;background:#fff}
+    .exercise-nav a[aria-current="page"]{background:#225d9c;border-color:#225d9c;color:#fff}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+    .metric{border:1px solid #e1e5e9;border-radius:4px;background:#f8fafc;padding:12px}
+    .metric small{display:block;color:#606873;font-size:12px;margin-bottom:7px}
+    .metric strong{font-size:17px;font-family:Consolas,monospace;display:block;overflow-wrap:anywhere}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+    .canvas-plot{width:100%;height:auto;display:block;border:1px solid #e1e5e9;border-radius:4px}
+    .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#697480;margin-top:8px}
+    .legend i{display:inline-block;width:12px;height:9px;margin-right:5px}
+    .legend .blue{background:#225d9c}.legend .orange{background:#ce8951}.legend .green{background:#3c8462}
+    @media(max-width:760px){.two-col{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.container{padding-right:15px!important;padding-left:15px!important}.section{padding:16px!important}}
+  </style>
+</head>
+<body>
+<header><div class="container"><h1>Statistica e crittografia</h1><nav><a href="index.html">Home</a><a href="homework1.html">Homework 1</a><a href="homework2.html">Homework 2</a><a href="homework3.html">Homework 3</a><a href="homework4.html">Homework 4</a><a href="homework5.html">Homework 5</a><a href="homework6.html">Homework 6</a><a href="homework7.html">Homework 7</a><a href="homework8.html">Homework 8</a><a href="homework9.html">Homework 9</a><a href="homework10.html">Homework 10</a><a href="homework11.html" aria-current="page">Homework 11</a></nav></div></header>
+<main class="container">
+  <h2>Homework 11</h2>
+  <p class="lead-text">Moto browniano geometrico e processo di Ornstein–Uhlenbeck, limite Poisson della multinomiale e dimostrazioni delle disuguaglianze di Markov e Chebyshev.</p>
+  <nav class="exercise-nav" aria-label="Esercizi Homework 11">
+    <a href="#processes">Esercizio 1 · Processi</a>
+    <a href="#poisson-limit">Esercizio 2 · Limite Poisson</a>
+    <a href="#inequalities">Esercizio 3 · Disuguaglianze</a>
+  </nav>
+
+  <section id="processes" class="section">
+    <h3>Esercizio 1 · Moto browniano geometrico e Ornstein–Uhlenbeck</h3>
+    <p>Il moto browniano geometrico (GBM) è il modello</p>
+    <div class="formula">dSₜ = μSₜ dt + σSₜ dWₜ, &nbsp; S₀ &gt; 0<br>Sₜ = S₀ exp((μ − σ²/2)t + σWₜ), &nbsp; E[Sₜ] = S₀e<sup>μt</sup>.</div>
+    <p>Il rumore è proporzionale al livello corrente: il GBM resta positivo, ma non tende a un livello fisso. Il processo di Ornstein–Uhlenbeck (OU) soddisfa invece</p>
+    <div class="formula">dXₜ = κ(θ − Xₜ)dt + σdWₜ, &nbsp; κ &gt; 0<br>E[Xₜ] = θ + (X₀ − θ)e<sup>−κt</sup>, &nbsp; Var(Xₜ) = σ²(1 − e<sup>−2κt</sup>)/(2κ).</div>
+    <p>La deriva OU è positiva sotto θ e negativa sopra θ, quindi richiama il processo verso la media di lungo periodo θ. Per entrambi i processi si usa la transizione esatta a ogni passo: i due modelli riutilizzano gli stessi numeri gaussiani standard, così da facilitare il confronto delle traiettorie senza introdurre errore di discretizzazione nell'OU.</p>
+    <div class="row g-3">
+      <div class="col-sm-4"><label for="processInitial">Valore iniziale (S₀ = X₀)</label><input id="processInitial" type="number" min="0.01" max="1000" step="0.1" value="10"></div>
+      <div class="col-sm-4"><label for="processDrift">Drift GBM μ</label><input id="processDrift" type="number" min="-2" max="2" step="0.05" value="0.15"></div>
+      <div class="col-sm-4"><label for="processVolatility">Volatilità σ</label><input id="processVolatility" type="number" min="0" max="3" step="0.05" value="0.35"></div>
+      <div class="col-sm-4"><label for="processKappa">Velocità di richiamo OU κ</label><input id="processKappa" type="number" min="0.01" max="10" step="0.1" value="1.2"></div>
+      <div class="col-sm-4"><label for="processTheta">Livello medio OU θ</label><input id="processTheta" type="number" min="-1000" max="1000" step="0.5" value="8"></div>
+      <div class="col-sm-4"><label for="processHorizon">Orizzonte temporale T</label><input id="processHorizon" type="number" min="0.1" max="100" step="0.5" value="5"></div>
+      <div class="col-sm-6"><label for="processSteps">Passi temporali</label><input id="processSteps" type="number" min="20" max="1000" step="10" value="200"></div>
+      <div class="col-sm-6"><label for="processPaths">Numero di traiettorie</label><input id="processPaths" type="number" min="1" max="30" step="1" value="8"></div>
+    </div>
+    <button id="simulateProcesses" class="btn btn-primary mt-3" type="button">Simula i processi</button>
+    <div id="processError" class="highlight warning" role="alert" hidden></div>
+    <div id="processResults" hidden>
+      <div class="metrics">
+        <div class="metric"><small>Media finale GBM · simulazione</small><strong id="gbmObserved">-</strong></div>
+        <div class="metric"><small>Media finale GBM · teoria</small><strong id="gbmExpected">-</strong></div>
+        <div class="metric"><small>Media finale OU · simulazione</small><strong id="ouObserved">-</strong></div>
+        <div class="metric"><small>Media finale OU · teoria</small><strong id="ouExpected">-</strong></div>
+      </div>
+      <div class="two-col">
+        <div><h4>Moto browniano geometrico</h4><canvas id="gbmChart" class="canvas-plot" width="900" height="340" role="img" aria-label="Traiettorie simulate del moto browniano geometrico con media teorica"></canvas></div>
+        <div><h4>Ornstein–Uhlenbeck</h4><canvas id="ouChart" class="canvas-plot" width="900" height="340" role="img" aria-label="Traiettorie simulate del processo di Ornstein-Uhlenbeck con media teorica"></canvas></div>
+      </div>
+      <div class="legend"><span><i class="blue"></i>Traiettorie simulate</span><span><i class="orange"></i>Media teorica</span></div>
+      <div id="processInterpretation" class="highlight" aria-live="polite"></div>
+    </div>
+    <p class="small-note mt-3">Le medie teoriche sono valori attesi, non previsioni del singolo percorso. Le transizioni esatte eliminano l'errore di discretizzazione temporale, ma resta la variabilità dovuta al numero finito di traiettorie simulate.</p>
+  </section>
+
+  <section id="poisson-limit" class="section">
+    <h3>Esercizio 2 · La Poisson come limite della multinomiale</h3>
+    <p>In n prove indipendenti, ciascuna prova appartiene a una categoria rara con probabilità p = λ/n e a una categoria residua con probabilità 1 − λ/n. Il vettore dei conteggi è multinomiale; il conteggio K della categoria rara ha marginale Binomiale(n, λ/n). Per λ fissato, quando n cresce, tale marginale converge alla Poisson(λ).</p>
+    <div class="formula">P(K = k) = C(n,k)(λ/n)<sup>k</sup>(1 − λ/n)<sup>n−k</sup><br>= [n(n−1)…(n−k+1)/n<sup>k</sup>] · λ<sup>k</sup>/k! · (1 − λ/n)<sup>n</sup>(1 − λ/n)<sup>−k</sup><br>→ 1 · λ<sup>k</sup>/k! · e<sup>−λ</sup> · 1 = e<sup>−λ</sup>λ<sup>k</sup>/k!.</div>
+    <p>Il primo fattore tende a 1 per k fissato, mentre (1 − λ/n)<sup>n</sup> → e<sup>−λ</sup>. Per vedere il limite dell'intero vettore multinomiale, siano λ₁,…,λᵣ costanti, Λ = Σλᵢ, pᵢ = λᵢ/n e K = Σkᵢ; la categoria residua ha probabilità 1 − Λ/n. Per valori fissati kᵢ ≥ 0:</p>
+    <div class="formula">P(X₁=k₁,…,Xᵣ=kᵣ) = n!/(n−K)! · (1−Λ/n)<sup>n−K</sup> · Πᵢ[(λᵢ/n)<sup>kᵢ</sup>/kᵢ!]<br>→ e<sup>−Λ</sup> Πᵢ(λᵢ<sup>kᵢ</sup>/kᵢ!) = Πᵢ[e<sup>−λᵢ</sup>λᵢ<sup>kᵢ</sup>/kᵢ!].</div>
+    <p>Il limite è dunque una collezione di Poisson indipendenti con medie λᵢ, per Λ finito e n ≥ Λ. La simulazione seguente mostra la marginale di una categoria (Binomiale(n, λ/n)) e la confronta con Poisson(λ).</p>
+    <div class="row g-3">
+      <div class="col-sm-4"><label for="poissonLambda">Parametro λ</label><input id="poissonLambda" type="number" min="0.1" max="20" step="0.1" value="4"></div>
+      <div class="col-sm-4"><label for="multinomialN">Numero prove n</label><input id="multinomialN" type="number" min="1" max="10000" step="1" value="20"></div>
+      <div class="col-sm-4 d-flex align-items-end"><button id="comparePoisson" class="btn btn-primary w-100" type="button">Confronta le distribuzioni</button></div>
+    </div>
+    <div id="limitError" class="highlight warning" role="alert" hidden></div>
+    <div id="limitResults" hidden>
+      <div class="metrics">
+        <div class="metric"><small>λ fissato</small><strong id="limitLambda">-</strong></div>
+        <div class="metric"><small>Prove n</small><strong id="limitN">-</strong></div>
+        <div class="metric"><small>Distanza di variazione totale</small><strong id="totalVariation">-</strong></div>
+        <div class="metric"><small>Massima differenza |Pₙ(k)−P(k)|</small><strong id="maxDifference">-</strong></div>
+      </div>
+      <canvas id="poissonChart" class="canvas-plot" width="920" height="360" role="img" aria-label="Confronto fra la distribuzione binomiale con probabilità lambda su n e la distribuzione di Poisson"></canvas>
+      <div class="legend"><span><i class="blue"></i>Binomiale(n, λ/n)</span><span><i class="orange"></i>Poisson(λ)</span></div>
+      <div id="limitInterpretation" class="highlight" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="inequalities" class="section">
+    <h3>Esercizio 3 · Disuguaglianze di Markov e Chebyshev</h3>
+    <h4>Disuguaglianza di Markov</h4>
+    <p>Sia X una variabile aleatoria non negativa con E[X] finita. Per ogni a &gt; 0, l'indicatrice dell'evento {X ≥ a} soddisfa a·1<sub>{X≥a}</sub> ≤ X: se X ≥ a il lato sinistro vale a, altrimenti vale zero e X è non negativa. Prendendo le attese e usando E[1<sub>{X≥a}</sub>] = P(X ≥ a), otteniamo</p>
+    <div class="formula">a P(X ≥ a) = E[a·1<sub>{X≥a}</sub>] ≤ E[X] &nbsp; ⇒ &nbsp; P(X ≥ a) ≤ E[X]/a.</div>
+    <p>La dimostrazione non dipende dal fatto che X sia discreta: vale anche per variabili continue e, più in generale, per ogni variabile aleatoria non negativa.</p>
+
+    <h4>Disuguaglianza di Chebyshev</h4>
+    <p>Supponiamo che X abbia media μ ed una varianza finita σ² = E[(X−μ)²]. Applichiamo Markov alla variabile non negativa Y = (X−μ)², scegliendo a = ε² per ε &gt; 0:</p>
+    <div class="formula">P(|X−μ| ≥ ε) = P((X−μ)² ≥ ε²)<br>≤ E[(X−μ)²]/ε² = σ²/ε².</div>
+    <p>Scrivendo ε = kσ, per σ &gt; 0 e k &gt; 0, si ottiene la forma usuale:</p>
+    <div class="formula">P(|X−μ| ≥ kσ) ≤ 1/k².</div>
+    <p>Equivalentemente, P(|X−μ| &lt; kσ) ≥ 1 − 1/k²: almeno questa frazione della probabilità è contenuta nell'intervallo μ ± kσ. Anche Chebyshev vale per variabili discrete e continue, perché deriva da Markov applicata a una trasformazione non negativa di X.</p>
+    <div class="highlight"><strong>Quando sono utili?</strong> Markov richiede solo non-negatività e una media finita; Chebyshev sfrutta anche la varianza e controlla le deviazioni dalla media senza assumere una forma specifica della distribuzione. In generale sono limiti garantiti, ma possono essere conservativi.</div>
+  </section>
+</main>
+<script src="assets/hw11.js" defer></script>
+</body>
+</html>
